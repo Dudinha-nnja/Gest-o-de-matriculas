@@ -6,6 +6,7 @@
  * You can remove the `reset-project` script from package.json and safely delete this file after running it.
  */
 
+const { deepStrictEqual } = require("assert");
 const fs = require("fs");
 const path = require("path");
 const readline = require("readline");
@@ -34,6 +35,16 @@ const styles = StyleSheet.create({
   },
 });
 `;
+
+"scripts":  {
+"expo start":"expo start",
+"reset-projetc": "node ./scripts/reset-projetc.js",
+"android": "expo start --android" ,
+"web": "expo start --web",
+"ios": "expo start --ios",
+"lint":"expo lint"
+},
+"private": true
 
 const layoutContent = `import { Stack } from "expo-router";
 
