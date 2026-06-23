@@ -1,98 +1,77 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+import React, { useState, useEffect } from 'react';
+import { Image, Text, View, StyleSheet } from "react-native";
+
+export default function Index() {
+  const [cpf, setCpf] = useState('Carregando...'); // Texto inicial amigável
+  const [email, setEmail] = useState('Carregando...');
+
+  useEffect(() => {
+    // ATENÇÃO: Se estiver no emulador Android, mude 127.0.0.1 para 10.0.2.2
+    fetch('http://127.0.0.1:8000/estudantes/3/')
+      .then(resposta => resposta.json()) 
+      .then(dados => {
+        setCpf(dados.cpf);
+        setEmail(dados.email);
+      })
+      .catch(erro => {
+        console.log("Ops, ocorreu um erro de conexão:", erro);
+        setCpf("Erro ao carregar");
+        setEmail("Erro ao carregar");
+      });
+  }, []);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.container}>    
+      <Image source={require('./long.png')}/>  
+      
+      <View style={styles.actions}> 
+        {/* A forma correta de exibir variáveis no componente Text: */}
+        <View style={styles.textContainer}>
+          <Text style={styles.label}>CPF:</Text>
+          <Text style={styles.text}>{cpf}</Text>
+        </View>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <View style={styles.textContainer}>
+          <Text style={styles.label}>E-mail:</Text>
+          <Text style={styles.text}>{email}</Text>
+        </View>
+      </View> 
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: '#021123',
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  actions: {
+    paddingVertical: 24,
+    paddingHorizontal: 24,
+    backgroundColor: '#14448080',
+    width: '80%',
+    borderRadius: 32,
+    borderWidth: 2,
+    borderColor: '#144480',
+    gap: 20, // Diminuído um pouco para acomodar as labels
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  textContainer: {
+    gap: 5,
   },
-  title: {
-    textAlign: 'center',
+  label: {
+    color: '#88a1c4',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  text: {
+    height: 50,
+    paddingHorizontal: 16,
+    color: '#ffffff', 
+    textAlignVertical: 'center', // Alinha o texto verticalmente no Android
+    lineHeight: 50, // Alinha o texto verticalmente no iOS
   },
 });
